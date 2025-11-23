@@ -1,0 +1,87 @@
+import string
+
+def encrypt(msg, shift):
+    result = ""
+    for ch in msg:
+        if ch.isalpha():
+            base = ord('A') if ch.isupper() else ord('a')
+            result += chr((ord(ch) - base + shift) % 26 + base)
+        else:
+            result += ch
+    return result
+
+
+def decrypt(msg, shift):
+    return encrypt(msg, -shift)
+
+def guess_shift(ciphertext):
+    # English most common letter is 'E'
+    freq = {letter: 0 for letter in string.ascii_uppercase}
+
+    for ch in ciphertext.upper():
+        if ch in freq:
+            freq[ch] += 1
+
+    most_common_cipher_letter = max(freq, key=freq.get)
+
+    guessed_shift = (ord(most_common_cipher_letter) - ord('E')) % 26
+    return guessed_shift
+
+def user_chat():
+    print("\n----- Caesar Cipher Chat Simulation -----")
+    shift = int(input("Enter Shift key (Integer Number) for encryption: "))
+
+    while True:
+        print("\n1. User A sends message")
+        print("2. User B sends message")
+        print("3. Auto-break encrypted message")
+        print("4. Exit chat")
+        choice = input("Choose option: ")
+
+        if choice == "1":
+            msg = input("\nUser A: Enter your message: ")
+            enc = encrypt(msg, shift)
+            print("Encrypted message to User B:", enc)
+            print("User B decrypts:", decrypt(enc, shift))
+
+        elif choice == "2":
+            msg = input("\nUser B: Enter your message: ")
+            enc = encrypt(msg, shift)
+            print("Encrypted message to User A:", enc)
+            print("User A decrypts:", decrypt(enc, shift))
+
+        elif choice == "3":
+            cipher = input("\nEnter encrypted text to auto-break: ")
+            guessed = guess_shift(cipher)
+            plain = decrypt(cipher, guessed)
+            print("\nAuto-break result:")
+            print("Guessed shift =", guessed)
+            print("Decrypted text:", plain)
+
+        elif choice == "4":
+            print("\nExiting chat...")
+            break
+
+        else:
+            print("Invalid choice, try again!")
+
+def main():
+    while True:
+        print("\n==============================")
+        print(" Caesar Cipher Chat Project")
+        print("==============================")
+        print("1. Start Chat Simulator")
+        print("2. Exit")
+        choice = input("Enter Option : ")
+
+        if choice == "1":
+            user_chat()
+        elif choice == "2":
+            print("\nGoodbye!")
+            break
+        else:
+            print("Invalid option!")
+
+
+if __name__ == "__main__":
+    main()
